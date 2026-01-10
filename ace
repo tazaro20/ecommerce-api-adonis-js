@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+
+/*
+|--------------------------------------------------------------------------
+| Ace Entrypoint
+|--------------------------------------------------------------------------
+|
+| The "ace" file is the entrypoint for running CLI commands. You can use
+| this file to run commands, create migrations, seed the database and
+| more.
+|
+*/
+
+import 'reflect-metadata'
+import { Ignitor } from '@adonisjs/core/build/standalone'
+
+new Ignitor(__dirname).handle(process.argv.slice(2)).catch(console.error)

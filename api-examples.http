@@ -1,0 +1,306 @@
+# Exemples de requêtes API E-commerce
+# Vous pouvez utiliser ces exemples avec des outils comme Postman, Insomnia ou Thunder Client
+
+### Variables
+@baseUrl = http://localhost:3333/api
+@adminToken = votre_token_admin_ici
+@userToken = votre_token_utilisateur_ici
+
+###############################################
+# AUTHENTIFICATION
+###############################################
+
+### Inscription d'un utilisateur
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "nouveau@example.com",
+  "password": "password123",
+  "firstName": "Nouveau",
+  "lastName": "Utilisateur",
+  "phone": "+237699999999"
+}
+
+### Connexion
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@ecommerce.com",
+  "password": "admin123"
+}
+
+### Obtenir le profil de l'utilisateur connecté
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{userToken}}
+
+### Déconnexion
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{userToken}}
+
+###############################################
+# CATÉGORIES
+###############################################
+
+### Lister toutes les catégories
+GET {{baseUrl}}/categories
+
+### Obtenir une catégorie spécifique
+GET {{baseUrl}}/categories/1
+
+### Créer une catégorie (Admin uniquement)
+POST {{baseUrl}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Sports & Loisirs",
+  "slug": "sports-loisirs",
+  "description": "Équipements sportifs et de loisirs",
+  "image": "sports-category.jpg"
+}
+
+### Mettre à jour une catégorie (Admin uniquement)
+PUT {{baseUrl}}/categories/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Électronique Premium",
+  "description": "Les meilleurs produits électroniques",
+  "isActive": true
+}
+
+### Supprimer une catégorie (Admin uniquement)
+DELETE {{baseUrl}}/categories/5
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# PRODUITS
+###############################################
+
+### Lister tous les produits
+GET {{baseUrl}}/products
+
+### Lister les produits avec pagination
+GET {{baseUrl}}/products?page=1&limit=10
+
+### Rechercher des produits
+GET {{baseUrl}}/products?search=iphone
+
+### Filtrer par catégorie
+GET {{baseUrl}}/products?category_id=1
+
+### Produits en vedette
+GET {{baseUrl}}/products?featured=true
+
+### Combiner plusieurs filtres
+GET {{baseUrl}}/products?category_id=1&featured=true&search=pro&page=1&limit=20
+
+### Obtenir un produit spécifique
+GET {{baseUrl}}/products/1
+
+### Créer un produit (Admin uniquement)
+POST {{baseUrl}}/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "name": "Samsung Galaxy S23 Ultra",
+  "slug": "samsung-galaxy-s23-ultra",
+  "description": "Smartphone Samsung haut de gamme avec stylet S Pen intégré",
+  "price": 1199.99,
+  "compareAtPrice": 1399.99,
+  "stock": 45,
+  "sku": "SAMS23ULTRA-256",
+  "images": ["galaxy-s23-1.jpg", "galaxy-s23-2.jpg", "galaxy-s23-3.jpg"],
+  "isFeatured": true
+}
+
+### Mettre à jour un produit (Admin uniquement)
+PUT {{baseUrl}}/products/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "price": 999.99,
+  "stock": 40,
+  "isFeatured": false,
+  "isActive": true
+}
+
+### Supprimer un produit (Admin uniquement)
+DELETE {{baseUrl}}/products/10
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# COMMANDES
+###############################################
+
+### Lister les commandes de l'utilisateur connecté
+GET {{baseUrl}}/orders
+Authorization: Bearer {{userToken}}
+
+### Lister les commandes avec pagination
+GET {{baseUrl}}/orders?page=1&limit=10
+Authorization: Bearer {{userToken}}
+
+### Obtenir une commande spécifique
+GET {{baseUrl}}/orders/1
+Authorization: Bearer {{userToken}}
+
+### Créer une nouvelle commande
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    },
+    {
+      "productId": 3,
+      "quantity": 2
+    }
+  ],
+  "shippingAddress": "123 Avenue de la Liberté, Douala, Cameroun",
+  "billingAddress": "123 Avenue de la Liberté, Douala, Cameroun",
+  "paymentMethod": "card"
+}
+
+### Mettre à jour une commande (Admin uniquement)
+PUT {{baseUrl}}/orders/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "processing",
+  "paymentStatus": "paid",
+  "notes": "Commande validée et en cours de préparation"
+}
+
+### Annuler une commande
+POST {{baseUrl}}/orders/1/cancel
+Authorization: Bearer {{userToken}}
+
+###############################################
+# TESTS DE SANTÉ
+###############################################
+
+### Vérifier que l'API fonctionne
+GET http://localhost:3333/
+
+### Vérifier l'état de santé de l'API
+GET http://localhost:3333/health
+
+###############################################
+# SCÉNARIOS COMPLETS
+###############################################
+
+### SCÉNARIO 1 : Inscription et première commande
+
+# 1. S'inscrire
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "client@example.com",
+  "password": "monmotdepasse",
+  "firstName": "Marie",
+  "lastName": "Dupont",
+  "phone": "+237677777777"
+}
+
+# 2. Se connecter (copier le token retourné)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "client@example.com",
+  "password": "monmotdepasse"
+}
+
+# 3. Parcourir les catégories
+GET {{baseUrl}}/categories
+
+# 4. Voir les produits d'une catégorie
+GET {{baseUrl}}/products?category_id=1
+
+# 5. Voir les détails d'un produit
+GET {{baseUrl}}/products/1
+
+# 6. Passer une commande
+POST {{baseUrl}}/orders
+Authorization: Bearer [TOKEN_OBTENU_ÉTAPE_2]
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ],
+  "shippingAddress": "456 Rue du Commerce, Yaoundé, Cameroun",
+  "billingAddress": "456 Rue du Commerce, Yaoundé, Cameroun",
+  "paymentMethod": "mobile_money"
+}
+
+# 7. Vérifier mes commandes
+GET {{baseUrl}}/orders
+Authorization: Bearer [TOKEN_OBTENU_ÉTAPE_2]
+
+### SCÉNARIO 2 : Admin gérant le catalogue
+
+# 1. Se connecter en tant qu'admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@ecommerce.com",
+  "password": "admin123"
+}
+
+# 2. Créer une nouvelle catégorie
+POST {{baseUrl}}/categories
+Authorization: Bearer [ADMIN_TOKEN]
+Content-Type: application/json
+
+{
+  "name": "Beauté & Santé",
+  "slug": "beaute-sante",
+  "description": "Produits de beauté et de santé"
+}
+
+# 3. Ajouter un produit dans cette catégorie
+POST {{baseUrl}}/products
+Authorization: Bearer [ADMIN_TOKEN]
+Content-Type: application/json
+
+{
+  "categoryId": 5,
+  "name": "Crème hydratante visage",
+  "slug": "creme-hydratante-visage",
+  "description": "Crème hydratante pour tous types de peaux",
+  "price": 19.99,
+  "stock": 100,
+  "sku": "CREME-HYD-50ML"
+}
+
+# 4. Voir toutes les commandes
+GET {{baseUrl}}/orders
+Authorization: Bearer [ADMIN_TOKEN]
+
+# 5. Mettre à jour le statut d'une commande
+PUT {{baseUrl}}/orders/1
+Authorization: Bearer [ADMIN_TOKEN]
+Content-Type: application/json
+
+{
+  "status": "shipped",
+  "paymentStatus": "paid"
+}
